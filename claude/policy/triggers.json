@@ -1,0 +1,293 @@
+{
+  "comment": "Single trigger table for the policy hook (claude/hooks/policy-trigger.mjs), the dispatch reading lists and the policy validator. A trigger names the document an action needs. note: the hook adds a note once per agent while the document is not loaded. deny-once: the hook refuses the first matching call once per agent and context while the document is not loaded (compaction drops loaded documents, so it refuses once more until the document is read again); always: true refuses it once per agent even when the document is loaded. reason replaces the generic refusal text, and {doc} in it becomes the document's path. reminder: a line the hook adds to every matching call it does not refuse, whether or not the document is loaded. doc: a document id, `<owner>/<name>` for a reference file (skills/<owner>/reference/<name>.md, else policy/<owner>/reference/<name>.md). Regexes are JavaScript; path patterns match the file_path of Write/Edit, tool patterns the tool name, input maps a tool_input field to patterns its string value must match (a trigger with input matches only when its other patterns and every named field match; subagent-message: an agent id is a followed by 16 hex digits, as every subagent id in the hook state on 26 Nov 2026), command patterns four views of the Bash command (ANSI-C decoded and raw, each with continuations spliced and with newlines kept; quotes and backslashes removed); a guarded trigger is a set of words anywhere in a view, so a mention, --help or --dry-run is refused too, once per agent and context, a call is refused at most once (an atomic claim of its tool and input) and each topic at most once (an atomic claim of the topic), and a refusal names the matched unread topics that call wins (closed-safe). Coverage: the hook is a reminder for these words and tool names, not a guard; the rules apply whether or not it fires, and a command built from variables or read from a file is not seen. Live RevenueCat tools pass only by exact read-only name (inventory: follow-ups in-flight artifacts agent-rule-restructure/restructure/wiring/revenuecat-tools.tsv and cnl-live-tool-names.txt, 23 Nov 2026); a new name is refused once until it is classified here.",
+  "roots": {
+    "policy": "~/Projects/agent-config/claude/policy",
+    "skills": "~/Projects/agent-config/claude/plugin/fleet-policy/skills"
+  },
+  "skillPrefix": "fleet-policy:",
+  "state": "~/.local/state/claude-policy",
+  "startDocs": {
+    "main": [
+      "role-main-session"
+    ],
+    "modes": {
+      "mode-standard": "while the user is present",
+      "mode-autonomous": "once the user has left",
+      "mode-pool": "when the user allowed a side-session pool",
+      "mode-autonomous-supervision": "when you supervise another session's autonomous work"
+    },
+    "instead": {
+      "lane-brief": "A lane (side session)"
+    },
+    "also": {
+      "role-implementer": "If the user chose you as the implementer"
+    },
+    "appContract": {
+      "file": "~/Projects/skills/expo-project-bootstrap/assets/AGENTS.md",
+      "marker": "@~/Projects/skills/expo-project-bootstrap/assets/AGENTS.md",
+      "comment": "The rules every change in every fleet app needs. A folder is in an app repo when the root of its git checkout (links resolved), below HOME, has an AGENTS.md with a line that is exactly the marker, the import line of the 8 app files. The start note asks for it in such a folder; the first Write or Edit inside such a repo adds a note once while it is unread."
+    }
+  },
+  "satisfies": {
+    "role-fix-implementer": [
+      "command-forms",
+      "deletion",
+      "test-policy"
+    ]
+  },
+  "triggers": [
+    {
+      "id": "delete",
+      "doc": "deletion",
+      "action": "deny-once",
+      "command": [
+        "\\b(?:rm|rmdir|unlink|trash)\\b",
+        "inflight-delete|daily-cleanup|simulator-reset",
+        "inflight-sweep[\\s\\S]*--delete\\b",
+        "\\bworktree\\b[\\s\\S]*\\b(?:remove|prune)\\b",
+        "\\bbranch\\b[\\s\\S]*(?:\\s-[a-zA-Z]*[dD]\\b|--delete\\b)",
+        "\\s-delete\\b",
+        "\\bsimctl\\b[\\s\\S]*\\b(?:erase|delete|uninstall)\\b",
+        "\\badb\\b[\\s\\S]*\\b(?:uninstall|clear)\\b",
+        "\\bbrew\\b[\\s\\S]*\\b(?:uninstall|remove|cleanup|autoremove)\\b",
+        "\\bgit\\b[\\s\\S]*\\btag\\b[\\s\\S]*(?:\\s-[a-zA-Z]*d\\b|--delete\\b)",
+        "\\brsync\\b[\\s\\S]*--(?:delete|remove-source-files)"
+      ]
+    },
+    {
+      "id": "git-push-or-discard",
+      "doc": "git-commit-push",
+      "action": "deny-once",
+      "command": [
+        "\\bgit\\b[\\s\\S]*\\b(?:push|restore|clean|stash)\\b",
+        "\\bgit\\b[\\s\\S]*\\bcheckout\\b[\\s\\S]*(?:\\s--(?:\\s|$)|\\s\\.(?:\\s|$)|\\s-[a-zA-Z]*f[a-zA-Z]*\\b|--force\\b)",
+        "\\bgit\\b[\\s\\S]*\\breset\\b[\\s\\S]*--hard\\b",
+        "\\bgit\\b[\\s\\S]*(?:--discard-changes\\b|\\bswitch\\b[\\s\\S]*(?:\\s-[a-zA-Z]*f[a-zA-Z]*\\b|--force\\b))",
+        "push-clean|head-verify-push"
+      ]
+    },
+    {
+      "id": "git-commit",
+      "doc": "git-commit-push",
+      "action": "note",
+      "command": [
+        "\\bgit\\b[\\s\\S]*\\b(?:add|commit|merge|rebase|cherry-pick|reset|mv|revert|am|apply)\\b",
+        "commit-group"
+      ]
+    },
+    {
+      "id": "live-mutation",
+      "doc": "core",
+      "action": "deny-once",
+      "always": true,
+      "reason": "This looks like a live/production change. It needs the user's explicit authority for this change (core → Authority). Retry only if you have it; otherwise stop and ask.",
+      "command": [
+        "\\bsbops\\b[\\s\\S]*\\blive\\b",
+        "\\beas\\b[\\s\\S]*\\bsubmit\\b"
+      ],
+      "tool": [
+        "^mcp__revenuecat_.*(?<![-_]stage)__(?!(?:get_app|get_audience|get_audience_filter_options|get_benchmarks|get_chart_data|get_chart_options_schema|get_customer|get_customer_center_config|get_entitlement|get_entitlement_ad_reward|get_experiment|get_experiment_results|get_iam_attribute_permissions|get_iam_authentication_method|get_iam_settings|get_offering|get_offering_prices|get_overview_metrics|get_paywall|get_paywall_ai_task|get_product|get_product_store_state|get_product_store_state_operation|get_product_store_state_plan|get_products_from_entitlement|get_project_ui_config|get_refund_request_preferences|get_revenue_metric|get_subscription|get_targeting_rule|get_virtual_currency|get_virtual_currency_ad_reward|get_webhook_integration|list_ad_integration_warnings|list_ad_units|list_app_public_api_keys|list_app_subscription_groups|list_apps|list_audiences|list_audit_logs|list_chart_annotations|list_collaborators|list_customer_events|list_customers|list_entitlement_ad_rewards|list_entitlements|list_experiments|list_iam_authentication_methods|list_offerings|list_packages|list_paywalls|list_product_store_state_plans|list_products|list_projects|list_purchases|list_sdk_feature_gates|list_sdk_versions|list_subscriptions|list_targeting_rules|list_virtual_currencies|list_virtual_currencies_balances|list_virtual_currency_ad_rewards|list_webhook_integrations|preview_audience|render_paywall_screenshot|validate_app_credentials)$)"
+      ]
+    },
+    {
+      "id": "stage-mcp-write",
+      "doc": "resource-locks",
+      "action": "note",
+      "tool": [
+        "^mcp__supabas[e]?_[a-z_]*stage__(?:apply_migration|execute_sql|deploy_edge_function|create_|update_|delete_|merge_|reset_|rebase_|restore_|pause_)"
+      ]
+    },
+    {
+      "id": "simulator",
+      "doc": "simulators",
+      "action": "deny-once",
+      "command": [
+        "\\bxcrun\\s+simctl\\b|sim-lock\\.sh|\\bsimslim\\b|\\bemulator\\s+-"
+      ],
+      "tool": [
+        "^mcp__Claude_Code_iOS_Simulator__"
+      ]
+    },
+    {
+      "id": "android-phone",
+      "doc": "android-test-phone",
+      "action": "note",
+      "command": [
+        "\\badb\\b"
+      ]
+    },
+    {
+      "id": "native-build",
+      "doc": "native-build",
+      "action": "note",
+      "command": [
+        "\\bexpo\\s+prebuild\\b|\\bxcodebuild\\b|\\bgradlew\\b|local-ios-build\\.sh|android-(store|test)-build\\.sh|\\beas\\s+build\\b"
+      ]
+    },
+    {
+      "id": "publication",
+      "doc": "publication",
+      "action": "note",
+      "command": [
+        "foundation-release\\.sh|release-plan\\.py|release-consumer\\.sh|pin-round\\.sh|\\bnpm\\s+publish\\b"
+      ]
+    },
+    {
+      "id": "database",
+      "doc": "database-schema",
+      "action": "note",
+      "command": [
+        "\\bsbops\\s+\\S+\\s+(db:|apply|schema|migrat)"
+      ],
+      "path": [
+        "/supabase/(schema|migrations)/"
+      ]
+    },
+    {
+      "id": "codex",
+      "doc": "codex-start",
+      "action": "note",
+      "command": [
+        "\\bcodex\\s+exec\\b"
+      ]
+    },
+    {
+      "id": "quota",
+      "doc": "quota",
+      "action": "note",
+      "command": [
+        "\\bcquota\\b|codex-window\\.mjs"
+      ]
+    },
+    {
+      "id": "performance",
+      "doc": "performance",
+      "action": "note",
+      "command": [
+        "\\bscreen-motion\\.sh[ \\t]+(?:record|cold|analyse)(?:\\s|$)",
+        "\\bandroid-fps\\.sh\\b"
+      ],
+      "path": [
+        "/docs/performance\\.md$"
+      ]
+    },
+    {
+      "id": "gate-queue",
+      "doc": "resource-locks",
+      "action": "note",
+      "command": [
+        "locked-run\\.sh|verify-gate\\.sh|narrow-gate\\.sh|\\bnpm\\s+run\\s+(verify|test|lint|typecheck)\\b"
+      ]
+    },
+    {
+      "id": "shell-forms",
+      "doc": "command-forms",
+      "action": "note",
+      "command": [
+        "\\b(ba)?sh\\s+-c\\b|\\bxargs\\b|\\bsed\\s+-i\\b|\\bperl\\s+-pi\\b|<<-?\\s*['\"]?[A-Za-z_]+"
+      ]
+    },
+    {
+      "id": "delegation-script",
+      "doc": "agent-scripts",
+      "action": "note",
+      "command": [
+        "\\.claude/delegation/|agent-config/claude/delegation/"
+      ]
+    },
+    {
+      "id": "follow-up-write",
+      "doc": "follow-ups",
+      "action": "note",
+      "path": [
+        "/Projects/follow-ups/[^/]+\\.md$"
+      ]
+    },
+    {
+      "id": "language-write",
+      "doc": "language",
+      "action": "note",
+      "path": [
+        "/Projects/follow-ups/.*\\.md$",
+        "/Projects/skills/.*\\.md$",
+        "/Projects/(?!marketing/)[^/]+/docs/.*\\.md$",
+        "/Projects/(?!marketing/)[^/]+/README\\.md$",
+        "/Projects/agent-config/(claude|codex)/.*\\.md$",
+        "/Projects/agent-config/api/"
+      ]
+    },
+    {
+      "id": "in-flight-write",
+      "doc": "workspace",
+      "action": "note",
+      "path": [
+        "/Projects/follow-ups/in-flight/"
+      ]
+    },
+    {
+      "id": "test-write",
+      "doc": "test-policy",
+      "action": "note",
+      "path": [
+        "\\.(test|spec)\\.[cm]?[jt]sx?$|_test\\.(py|sql|ts)$|_smoke\\.sql$"
+      ]
+    },
+    {
+      "id": "policy-write",
+      "doc": "rule-change",
+      "action": "note",
+      "path": [
+        "/agent-config/claude/(policy|plugin)/",
+        "/agent-config/claude/CLAUDE\\.md$",
+        "/agent-config/claude/delegation/[^/]+\\.md$",
+        "/\\.claude/delegation/[^/]+\\.md$",
+        "/agent-config/codex/(next/)?AGENTS[^/]*\\.md$",
+        "(^|/)(AGENTS|CLAUDE)\\.md$",
+        "/Projects/skills/.*\\.md$",
+        "/\\.(claude|codex)/skills/.*\\.md$",
+        "/docs/product-decisions\\.md$",
+        "/\\.claude/projects/[^/]+/memory/",
+        "/\\.codex/memories/"
+      ]
+    },
+    {
+      "id": "foundation-write",
+      "doc": "foundation-and-drift",
+      "action": "note",
+      "path": [
+        "/Projects/foundation/packages/"
+      ]
+    },
+    {
+      "id": "code-write",
+      "doc": "coding-lessons",
+      "action": "note",
+      "path": [
+        "/(expo|packages)/.*\\.(ts|tsx)$"
+      ]
+    },
+    {
+      "id": "dispatch",
+      "doc": "dispatch",
+      "action": "note",
+      "tool": [
+        "^Agent$"
+      ]
+    },
+    {
+      "id": "subagent-message",
+      "doc": "role-main-session/subagents-and-models",
+      "action": "deny-once",
+      "tool": [
+        "^SendMessage$"
+      ],
+      "input": {
+        "to": [
+          "^a[0-9a-f]{16}$"
+        ]
+      },
+      "reason": "Policy hook (deny-once): this message goes to a Claude subagent. Read {doc} in full with one Read call, then decide by its One-shot subagents section: a message to a subagent that is still running may be sent again; a continuation to a completed subagent may not be sent at all.",
+      "reminder": "A Claude subagent is one-shot: no continuation to a completed subagent; a fix round or unfinished work goes to a new subagent with a complete brief, within the user's subagent approval, or to the main session (role-main-session/subagents-and-models › One-shot subagents)."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@erayaras/ai-models",
+  "version": "0.1.1",
+  "description": "One catalog of first-party Claude and OpenAI API models with their published tariffs, pure cost functions, and a provider billing-error classifier. No dependencies.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "index.d.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:models": "node scripts/build-models.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "anthropic-sdk-0": "npm:@anthropic-ai/sdk@0.135.0",
+    "anthropic-sdk-1": "npm:@anthropic-ai/sdk@1.12.0",
+    "openai-sdk-7": "npm:openai@7.62.0"
+  }
+}

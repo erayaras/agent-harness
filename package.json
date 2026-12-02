@@ -1,0 +1,16 @@
+{
+  "name": "agent-harness",
+  "private": true,
+  "type": "module",
+  "description": "A policy-driven Claude Code and Codex agent harness: roles, policies, hooks, review and acceptance, and the API tools behind it.",
+  "workspaces": [
+    "packages/ai-models",
+    "api"
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "MEASUREMENTS_DIR=\"$PWD/measurements\" MEASUREMENTS_TEST_SCHEMAS=\"$PWD/measurements/schemas\" node --test api/consult.test.mjs api/skill-routing-eval.test.mjs api/lib/ledger.test.mjs claude/hooks/policy-trigger.test.mjs claude/delegation/acceptance-chain.test.mjs packages/ai-models/test/*.test.js"
+  }
+}

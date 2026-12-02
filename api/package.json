@@ -1,0 +1,11 @@
+{
+  "name": "agent-config-api-tools",
+  "private": true,
+  "type": "module",
+  "description": "Claude and OpenAI API helpers for bulk text work (token counts, translation, verification).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.12.0",
+    "@erayaras/ai-models": "0.1.1",
+    "openai": "7.62.0"
+  }
+}

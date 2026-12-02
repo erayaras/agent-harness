@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "measurements/schemas/api-ledger.schema.json",
+  "oneOf": [{"$ref":"#/$defs/v1"}],
+  "$defs": {
+    "v1": {
+      "type": "object",
+      "properties": {
+        "schema_version": {"type":"integer","enum":[1]},
+        "record_id": {"type":"string","minLength":1},
+        "record_at": {"type":["string","null"],"format":"date-time","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},
+        "file_machine": {"type":"string","enum":["mbp","mini","fleet-gate1"]},
+        "recording_machine": {"type":"string","enum":["mbp","mini","fleet-gate1"]},
+        "executing_machine": {"type":["string","null"],"enum":["mbp","mini","fleet-gate1",null]},
+        "writer_name": {"type":"string","minLength":1},
+        "writer_version": {"type":"string"},
+        "time_basis": {"type":"string","enum":["observed","derived","legacy_offset","legacy_day","unknown"]},
+        "booked_at": {"type":"string","format":"date-time","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},
+        "tool": {"type":"string"},
+        "job_name": {"type":"string"},
+        "item": {"type":["string","null"]},
+        "step": {"type":"string"},
+        "provider": {"type":"string"},
+        "model": {"type":["string","null"]},
+        "mode": {"type":"string"},
+        "key_label": {"type":["string","null"]},
+        "input_tokens": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "cache_read_tokens": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "cache_write_tokens": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "output_tokens": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "cost_usd": {"type":["number","null"]},
+        "attempt_id": {"type":["string","null"]},
+        "job_id": {"type":["string","null"]},
+        "session_id": {"type":["string","null"]},
+        "started_at": {"type":["string","null"],"format":"date-time","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},
+        "ended_at": {"type":["string","null"],"format":"date-time","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},
+        "failure_class": {"type":["string","null"],"enum":["timeout","signal","out_of_memory","build_error","test_failure","infrastructure","cancelled","unknown",null]},
+        "log_ref": {"type":["object","null"],"properties":{"machine":{"type":"string","enum":["mbp","mini","fleet-gate1"]},"path":{"type":"string"}},"required":["machine","path"],"additionalProperties":false},
+        "error_excerpt": {"type":["string","null"]}
+      },
+      "required": ["schema_version","record_id","record_at","file_machine","recording_machine","executing_machine","writer_name","writer_version","time_basis","booked_at","tool","job_name","item","step","provider","model","mode","key_label","input_tokens","cache_read_tokens","cache_write_tokens","output_tokens","cost_usd","attempt_id","job_id","session_id","started_at","ended_at","failure_class","log_ref"],
+      "additionalProperties": false
+    }
+  }
+}
