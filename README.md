@@ -13,9 +13,8 @@ read and tested rather than installed as a working harness (see [What runs from 
 ## How this was written
 
 The rules are mine: a new general rule enters the policy only with my approval. The agents working under these rules
-wrote most of the text and code, and this README was written by the main session and reviewed by Codex. For scale, on
-3 Dec 2026 289 of the source repository's 380 commits carried a Claude co-author trailer; commits from Codex carry no
-such trailer in that history, so the count does not show Codex's share. The policy documents are written for the
+wrote most of the text and code, and this README was written by Claude and reviewed by Codex. For scale, on 3 Dec 2026
+289 of the source repository's 380 commits carried a Claude co-author trailer. The policy documents are written for the
 agents, so they call me "the user".
 
 ## The ideas in one minute
