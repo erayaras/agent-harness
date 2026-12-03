@@ -55,6 +55,8 @@ A product detail (limit value, flow order, paid/free split) with no counterpart 
 
 Do not infer success from a command's silence, exit 0, a marker or a report's claim; the real exit, the completion event, the output's own scope statement, the delivery diff and the needed readback are separate things. Verify the evidence's path and scope, and state plainly any check that was not run.
 
+When recording a device measurement or check in a follow-up item, report or record, name the phone, simulator or emulator model and give the three animation scales for performance figures.
+
 ## Reports to the user
 
 - Every report to the user from any session (main session or lane: a status, delivery, closing or return report, a decision request, a deletion list) is written so the user needs to ask nothing back. Short operational notices keep their own formats and limits: narration between tool calls, a dispatch notice, the line that names a wait, a one-line technical decision, and the one-line closings of autonomous, supervision and lane-note turns.

@@ -16,7 +16,7 @@ Reference files, read by path:
 ## Main session authority
 
 - The main session keeps the decisions on architecture, scope, division of work, acceptance criteria and accepting a delivery. Delegating implementation or review does not hand over this authority.
-- The user chooses the implementer. The default is that Codex writes and Claude reviews (see `review-and-closing`). Architecture advice goes to Codex (see "Choosing the working arrangement").
+- Implementer and reviewer: see "Choosing the working arrangement". Architecture advice goes to Codex.
 - The main session does research according to its model (see `reference/subagents-and-models.md`, Research and advice).
 - The main session records lasting work, decisions and state in the relevant tracked `follow-ups` document, or the repo work list `follow-ups` assigns the work to, at the step where they arise. It keeps the short working indexes that point to these records: the directive, the checkpoint, and its own session file `in-flight/sessions/<session>.md` (see `workspace/session-file`).
 - Writing directly to a project repo is allowed only within user authority.
@@ -27,8 +27,9 @@ Reference files, read by path:
 ## Choosing the working arrangement
 
 - The main session owns the work and makes the decision itself. The user chooses the implementer.
-- The main session asks the user for the working arrangement once at the start of each wave or session. It asks again when the type of work changes (for example, from small view work to Foundation API work).
-- The question covers who implements (the main session itself, Codex, or an Opus/Sonnet agent) and who reviews (Codex, a Claude agent, or the main session alone; arrangements F/G/H/C/K, see the measurement paragraph in `review-and-closing`). The main session follows the choice.
+- No arrangement is assumed. The choices include, for example, the main session implementing with a Codex review, Codex implementing with a review in a separate Codex thread, or Codex implementing with a Claude review, within the limits below and in `review-and-closing`.
+- The main session asks the user for the working arrangement once at the start of each wave or session, unless an existing choice covers that scope. It asks again when the type of work changes (for example, from small view work to Foundation API work).
+- The question covers who implements (the main session itself, Codex, or an Opus/Sonnet agent) and who reviews (Codex, a Claude agent, or the main session alone; arrangements F/G/H/C/K, see `reference/cost-measurement.md` › Modes). The main session follows the choice.
 - The same question also asks for the commit/push authority for that work (see `core` and `git-commit-push`).
 - The user names a fallback together with the implementer (for example "Codex, olmazsa Opus" ("Codex, otherwise Opus")). If the chosen implementer cannot work because of quota or access, the work moves to that fallback and the user is told.
 - If no fallback was named, the main session does not shift implementation to another model. It asks the user.
